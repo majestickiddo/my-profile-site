@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <!-- 한국어 인코딩 설정 -->
+    <meta charset="UTF-8">
+    <!-- 반응형 웹 설정 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 페이지 제목 -->
+    <title>스톱워치 앱</title>
+
+    <!-- Tailwind CSS를 온라인에서 가져오기 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <!-- 전체 페이지를 어두운 배경으로 -->
+    <div class="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center p-4">
+        <!-- 스톱워치 앱 컨테이너 -->
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+            <!-- 제목 -->
+            <h1 class="text-4xl font-bold text-center text-gray-800 mb-8">
+                ⏱️ 스톱워치
+            </h1>
+
+            <!-- 시간 표시 부분 -->
+            <!-- 큰 글씨로 시간을 표시 -->
+            <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-8 mb-8 text-center">
+                <!-- id="timeDisplay"는 JavaScript에서 시간을 업데이트하기 위해 필요 -->
+                <p id="timeDisplay" class="text-6xl font-bold text-blue-600 font-mono">
+                    00:00:00
+                </p>
+                <!-- 작은 글씨로 밀리초 표시 -->
+                <p id="millisDisplay" class="text-2xl text-blue-500 font-mono mt-2">
+                    .000
+                </p>
+            </div>
+
+            <!-- 버튼 그룹 1: 시작/일시정지, 랩타임 -->
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <!-- 시작/일시정지 버튼 -->
+                <!-- id="startPauseBtn"은 시작/일시정지 상태를 변경 -->
+                <button
+                    id="startPauseBtn"
+                    onclick="toggleStartPause()"
+                    class="bg-green-500 hover:bg-green-600 active:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 text-lg"
+                >
+                    ▶️ 시작
+                </button>
+
+                <!-- 랩타임 버튼 -->
+                <!-- onclick="addLap()"은 현재 시간을 랩타임 목록에 추가 -->
+                <button
+                    onclick="addLap()"
+                    class="bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 text-lg"
+                >
+                    🔖 랩
+                </button>
+            </div>
+
+            <!-- 버튼 그룹 2: 리셋 버튼 (전체 폭) -->
+            <div class="mb-8">
+                <!-- 리셋 버튼 -->
+                <!-- onclick="reset()"은 모든 값을 초기화 -->
+                <button
+                    onclick="reset()"
+                    class="w-full bg-red-500 hover:bg-red-600 active:bg-red-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 text-lg"
+                >
+                    🔄 리셋
+                </button>
+            </div>
+
+            <!-- 랩타임 목록 표시 부분 -->
+            <div class="border-t-2 border-gray-200 pt-6">
+                <h2 class="text-lg font-bold text-gray-800 mb-3">
+                    📋 랩타임 기록
+                </h2>
+
+                <!-- 랩타임 목록을 표시하는 부분 -->
+                <!-- id="lapList"에 랩타임들이 추가됨 -->
+                <div id="lapList" class="space-y-2 max-h-48 overflow-y-auto">
+                    <!-- JavaScript에서 동적으로 랩타임이 추가됨 -->
+                    <p class="text-gray-400 text-center text-sm">
+                        아직 랩타임이 없습니다
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 코드 (스톱워치 동작) -->
+    <script>
+        // ===== 변수 선언 (스톱워치 상태를 저장) =====
+
+        // 타이머가 실행 중인지 여부를 저장
+        let isRunning = false;
+
+        // 시작한 시간을 저장 (밀리초 단위)
+        let startTime = 0;
+
+        // 일시정지했을 때까지의 경과 시간을 저장
+        let elapsedTime = 0;
+
+        // setInterval을 저장해서 나중에 멈출 수 있도록 함
+        let timerInterval = null;
+
+        // 랩타임들을 저장하는 배열 (여러 개의 랩타임을 저장)
+        let lapTimes = [];
+
+
+        // ===== 시작/일시정지 버튼 함수 =====
+        function toggleStartPause() {
+            // 만약 타이머가 실행 중이면
+            if (isRunning) {
+                // 타이머 멈추기
+                pauseTimer();
+            } else {
+                // 타이머 시작하기
+                startTimer();
+            }
+        }
+
+
+        // ===== 타이머 시작 함수 =====
+        function startTimer() {
+            // 타이머가 이미 실행 중이면 실행 안 함
+            if (isRunning) return;
+
+            // 현재 시간을 저장 (경과된 시간을 빼서 정확한 시작 시간 계산)
+            startTime = Date.now() - elapsedTime;
+
+            // isRunning을 true로 변경해서 타이머가 실행 중임을 표시
+            isRunning = true;
+
+            // 버튼 텍스트를 "⏸️ 일시정지"로 변경
+            document.getElementById('startPauseBtn').textContent = '⏸️ 일시정지';
+
+            // 100밀리초마다 updateDisplay() 함수를 실행
+            // (화면을 자주 업데이트해서 부드러운 애니메이션 효과)
+            timerInterval = setInterval(updateDisplay, 10);
+        }
+
+
+        // ===== 타이머 일시정지 함수 =====
+        function pauseTimer() {
+            // isRunning을 false로 변경해서 타이머가 멈췄음을 표시
+            isRunning = false;
+
+            // 현재까지의 경과 시간을 저장
+            // 다시 시작할 때 이 시간부터 계속됨
+            elapsedTime = Date.now() - startTime;
+
+            // 버튼 텍스트를 "▶️ 시작"으로 변경
+            document.getElementById('startPauseBtn').textContent = '▶️ 시작';
+
+            // 타이머 멈추기
+            clearInterval(timerInterval);
+        }
+
+
+        // ===== 시간을 표시하는 함수 =====
+        function updateDisplay() {
+            // 현재 경과 시간 계산
+            // 타이머가 실행 중이면 현재 시간 - 시작 시간
+            // 타이머가 멈춰있으면 저장된 경과 시간
+            let currentTime = isRunning ? Date.now() - startTime : elapsedTime;
+
+            // 시간을 00:00:00.000 형식으로 변환
+            let timeString = formatTime(currentTime);
+
+            // HTML에서 시간 부분 표시 (00:00:00)
+            document.getElementById('timeDisplay').textContent = timeString.main;
+
+            // HTML에서 밀리초 부분 표시 (.000)
+            document.getElementById('millisDisplay').textContent = timeString.millis;
+        }
+
+
+        // ===== 밀리초를 시:분:초 형식으로 변환하는 함수 =====
+        function formatTime(milliseconds) {
+            // 밀리초를 정수로 변환 (Math.floor는 소수점 제거)
+            milliseconds = Math.floor(milliseconds);
+
+            // 전체 밀리초를 1000으로 나눠서 초 단위로 변환
+            let totalSeconds = Math.floor(milliseconds / 1000);
+
+            // 밀리초에서 1000으로 나눈 나머지 = 초 단위로 남은 밀리초
+            let ms = milliseconds % 1000;
+
+            // 초를 60으로 나눈 나머지 = 분 단위로 남은 초
+            let seconds = totalSeconds % 60;
+
+            // 초를 60으로 나눈 결과 = 분 단위로 변환
+            let totalMinutes = Math.floor(totalSeconds / 60);
+
+            // 분을 60으로 나눈 나머지 = 시간 단위로 남은 분
+            let minutes = totalMinutes % 60;
+
+            // 분을 60으로 나눈 결과 = 시간
+            let hours = Math.floor(totalMinutes / 60);
+
+            // 모든 숫자를 두 자리 형식으로 만드는 함수
+            // 예: 5 → "05", 12 → "12"
+            const pad = (num) => String(num).padStart(2, '0');
+
+            // 반환: main은 시:분:초, millis는 .밀리초
+            return {
+                main: `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`,
+                millis: `.${String(ms).padStart(3, '0')}`
+            };
+        }
+
+
+        // ===== 랩타임 추가 함수 =====
+        function addLap() {
+            // 타이머가 실행 중이지 않으면 랩타임 추가 안 함
+            // (시작 전이거나 리셋된 상태)
+            if (!isRunning && elapsedTime === 0) {
+                return;
+            }
+
+            // 현재 시간 계산 (타이머가 실행 중이면 현재 시간, 아니면 저장된 시간)
+            let currentTime = isRunning ? Date.now() - startTime : elapsedTime;
+
+            // 현재 시간을 배열에 추가
+            lapTimes.push(currentTime);
+
+            // 화면에 랩타임 목록 표시
+            displayLaps();
+        }
+
+
+        // ===== 랩타임 목록을 화면에 표시하는 함수 =====
+        function displayLaps() {
+            // 랩타임 목록을 표시할 HTML 요소 선택
+            const lapList = document.getElementById('lapList');
+
+            // 기존 목록 비우기
+            lapList.innerHTML = '';
+
+            // 만약 랩타임이 없으면
+            if (lapTimes.length === 0) {
+                // "아직 랩타임이 없습니다" 메시지 표시
+                lapList.innerHTML = '<p class="text-gray-400 text-center text-sm">아직 랩타임이 없습니다</p>';
+                return;
+            }
+
+            // 모든 랩타임을 반복해서 처리
+            // 역순으로 표시 (가장 최근의 랩타임이 위에 오도록)
+            for (let i = lapTimes.length - 1; i >= 0; i--) {
+                // 현재 랩타임 시간 가져오기
+                let lapTime = lapTimes[i];
+
+                // 현재 랩타임과 이전 랩타임의 차이 계산
+                // (예: 1번째 랩이 5초, 2번째 랩이 8초 → 3초 차이)
+                let lapDifference;
+                if (i === lapTimes.length - 1) {
+                    // 첫 번째 랩타임은 그 자체가 차이
+                    lapDifference = lapTime;
+                } else {
+                    // 현재 랩타임 - 이전 랩타임 = 랩 구간의 시간
+                    lapDifference = lapTime - lapTimes[i + 1];
+                }
+
+                // 시간을 포맷팅
+                let formattedTime = formatTime(lapTime);
+                let formattedDifference = formatTime(lapDifference);
+
+                // HTML 요소 만들기
+                // <div> 태그로 각 랩타임을 표시
+                const lapElement = document.createElement('div');
+                lapElement.className = 'bg-gray-50 p-3 rounded-lg flex justify-between items-center border border-gray-200';
+                lapElement.innerHTML = `
+                    <span class="font-semibold text-gray-700">
+                        랩 ${lapTimes.length - i}
+                    </span>
+                    <span class="font-mono text-gray-600">
+                        ${formattedDifference.main}<span class="text-sm">${formattedDifference.millis}</span>
+                    </span>
+                    <span class="font-mono text-blue-600 text-sm">
+                        총: ${formattedTime.main}
+                    </span>
+                `;
+
+                // 만든 요소를 목록에 추가
+                lapList.appendChild(lapElement);
+            }
+        }
+
+
+        // ===== 리셋 함수 =====
+        function reset() {
+            // 타이머 멈추기
+            clearInterval(timerInterval);
+
+            // 모든 값을 초기화
+            isRunning = false;
+            startTime = 0;
+            elapsedTime = 0;
+            lapTimes = [];
+
+            // 화면에 초기 상태 표시
+            document.getElementById('timeDisplay').textContent = '00:00:00';
+            document.getElementById('millisDisplay').textContent = '.000';
+
+            // 버튼 텍스트를 "▶️ 시작"으로 변경
+            document.getElementById('startPauseBtn').textContent = '▶️ 시작';
+
+            // 랩타임 목록 초기화
+            displayLaps();
+        }
+    </script>
+</body>
+</html>

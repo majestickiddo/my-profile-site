@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <!-- 한국어 인코딩 설정 -->
+    <meta charset="UTF-8">
+    <!-- 반응형 웹 설정 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 페이지 제목 -->
+    <title>카운터 앱</title>
+
+    <!-- Tailwind CSS를 온라인에서 가져오기 (인터넷 필요) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <!-- 전체 페이지를 회색 배경으로 -->
+    <div class="min-h-screen bg-gray-100 flex items-center justify-center">
+        <!-- 카운터 앱 컨테이너 (흰색 박스) -->
+        <div class="bg-white rounded-lg shadow-lg p-8 w-80">
+            <!-- 제목 -->
+            <h1 class="text-3xl font-bold text-center text-gray-800 mb-8">
+                카운터 앱
+            </h1>
+
+            <!-- 카운트 숫자를 표시하는 부분 -->
+            <!-- 현재 카운트를 보여주는 큰 숫자 -->
+            <div class="bg-blue-50 rounded-lg p-8 mb-8 text-center">
+                <p class="text-gray-600 text-sm mb-2">현재 카운트</p>
+                <!-- id="counter"는 JavaScript에서 이 값을 변경하기 위해 필요 -->
+                <p id="counter" class="text-6xl font-bold text-blue-600">
+                    0
+                </p>
+            </div>
+
+            <!-- 버튼들을 담는 컨테이너 -->
+            <div class="space-y-3">
+                <!-- 증가 버튼 -->
+                <!-- onclick="increase()"는 버튼을 클릭했을 때 increase() 함수를 실행 -->
+                <button
+                    onclick="increase()"
+                    class="w-full bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200"
+                >
+                    ➕ 증가 (+1)
+                </button>
+
+                <!-- 감소 버튼 -->
+                <!-- onclick="decrease()"는 버튼을 클릭했을 때 decrease() 함수를 실행 -->
+                <button
+                    onclick="decrease()"
+                    class="w-full bg-blue-400 hover:bg-blue-500 active:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition duration-200"
+                >
+                    ➖ 감소 (-1)
+                </button>
+
+                <!-- 리셋 버튼 -->
+                <!-- onclick="reset()"는 버튼을 클릭했을 때 reset() 함수를 실행 -->
+                <button
+                    onclick="reset()"
+                    class="w-full bg-blue-300 hover:bg-blue-400 active:bg-blue-500 text-white font-bold py-3 px-4 rounded-lg transition duration-200"
+                >
+                    🔄 리셋
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 코드 (버튼 클릭 시 동작) -->
+    <script>
+        // 현재 카운트 값을 저장하는 변수
+        // let은 변수를 선언하는 키워드, count는 변수 이름
+        let count = 0;
+
+        // 증가 버튼을 클릭했을 때 실행되는 함수
+        function increase() {
+            // count 값을 1 증가 (count = count + 1과 동일)
+            count++;
+            // 화면에 새로운 count 값을 표시
+            updateDisplay();
+        }
+
+        // 감소 버튼을 클릭했을 때 실행되는 함수
+        function decrease() {
+            // count 값을 1 감소
+            count--;
+            // 화면에 새로운 count 값을 표시
+            updateDisplay();
+        }
+
+        // 리셋 버튼을 클릭했을 때 실행되는 함수
+        function reset() {
+            // count 값을 0으로 초기화
+            count = 0;
+            // 화면에 새로운 count 값을 표시
+            updateDisplay();
+        }
+
+        // 화면에 count 값을 표시하는 함수
+        function updateDisplay() {
+            // HTML에서 id="counter"인 요소를 찾아서
+            // 그 안의 텍스트를 현재 count 값으로 변경
+            document.getElementById('counter').textContent = count;
+        }
+    </script>
+</body>
+</html>
